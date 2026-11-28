@@ -26,7 +26,7 @@ module.exports.execute = async (client, message, args, send) => {
 	if (!findSkin) return send(message, "Could not find skin! Command usage: `/skin <collectionName> <weaponName>`\nExample: `/skin Reaver Vandal`")
 
 	if (['Luxe Knife', 'Prime Guardian', 'Sovereign Guardian', 'Sovereign Marshal', "Hush Ghost", "Soul Silencer Ghost", "Game Over Sheriff"].includes(findSkin.displayName)) findSkin.displayIcon = findSkin.levels[0].displayIcon
-	
+
 	const contentTier = findSkin.contentTierUuid;
 	const contentTiers = await client.getContentTiers();
 
@@ -43,7 +43,15 @@ module.exports.execute = async (client, message, args, send) => {
 	const row = new Discord.ActionRowBuilder()
 		.addComponents([new Discord.ButtonBuilder().setLabel("View skin levels and preview").setCustomId("levels").setStyle("Primary"), new Discord.ButtonBuilder().setLabel("View skin color variants").setCustomId("colors").setStyle("Primary")])
 
-	const m = await send(message, { embeds: [emb], components: [row] })
+	const lootbarRow = new Discord.ActionRowBuilder().addComponents(
+		new Discord.ButtonBuilder()
+			.setLabel("Valorant Points up to 20% OFF")
+			.setEmoji("💎")
+			.setStyle(Discord.ButtonStyle.Link)
+			.setURL("https://www.lootbar.com/top-up/valorant?utm_source=discord_ValoStatrak")
+	)
+
+	const m = await send(message, { embeds: [emb], components: [row, lootbarRow] })
 
 	const filter = i => i.user.id === message.author.id
 	const coll = m.createMessageComponentCollector({ filter, time: 90000, errors: ['time'] })
@@ -57,12 +65,12 @@ module.exports.execute = async (client, message, args, send) => {
 		.addComponents([new Discord.ButtonBuilder().setEmoji("⬅️").setCustomId("left").setDisabled(true).setStyle("Secondary"), new Discord.ButtonBuilder().setEmoji("➡️").setCustomId("right").setStyle("Secondary")])
 
 	const showLevel = (p, int) => {
-		send(int, { edit: true, components: [row2], content: `${findSkin.displayName} - Level ${p + 1}\n${skinLevels[p].streamedVideo || "No video found!"}` })
+		send(int, { edit: true, components: [row2, lootbarRow], content: `${findSkin.displayName} - Level ${p + 1}\n${skinLevels[p].streamedVideo || "No video found!"}` })
 	}
 
 	coll.on('collect', async i => {
 		if (i.customId === 'levels') {
-			m.edit({ components: [] })
+			m.edit({ components: [lootbarRow] })
 			if (!skinLevels.length) return send(message, "ERROR!")
 
 			const preview = await send(i, { content: `${findSkin.displayName} - Level 1\n${skinLevels[0].streamedVideo}`, components: [row2] })
@@ -84,11 +92,11 @@ module.exports.execute = async (client, message, args, send) => {
 		} else if (i.customId === 'colors') {
 			if (!findSkin.chromas?.length) return send(i, "This skin does not have color variants")
 
-			await m.edit({ components: [] })
+			await m.edit({ components: [lootbarRow] })
 
 			const setEmb = await Discord.EmbedBuilder.from(m.embeds[0].data).setTitle(findSkin.chromas[page].displayName).setImage(findSkin.chromas[page].displayIcon || findSkin.chromas[page].fullRender).setThumbnail(findSkin.chromas[page].swatch)
 
-			const clr = await send(i, { edit: true, embeds: [setEmb], components: [row2] })
+			const clr = await send(i, { edit: true, embeds: [setEmb], components: [row2, lootbarRow] })
 			const coll3 = clr.createMessageComponentCollector({ filter, time: 90000, errors: ['time'] })
 
 			coll3.on('collect', async i2 => {
@@ -101,7 +109,7 @@ module.exports.execute = async (client, message, args, send) => {
 					row2.components[1].setDisabled(page + 1 >= findSkin.chromas.length)
 					row2.components[0].setDisabled(false)
 				} else return;
-				send(i2, { edit: true, embeds: [Discord.EmbedBuilder.from(m.embeds[0].data).setTitle(findSkin.chromas[page].displayName).setImage(findSkin.chromas[page].displayIcon || findSkin.chromas[page].fullRender).setThumbnail(findSkin.chromas[page].swatch)], components: [row2] })
+				send(i2, { edit: true, embeds: [Discord.EmbedBuilder.from(m.embeds[0].data).setTitle(findSkin.chromas[page].displayName).setImage(findSkin.chromas[page].displayIcon || findSkin.chromas[page].fullRender).setThumbnail(findSkin.chromas[page].swatch)], components: [row2, lootbarRow] })
 			})
 		}
 	})

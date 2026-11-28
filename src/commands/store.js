@@ -74,6 +74,16 @@ module.exports.execute = async (client, message, args, send) => {
 			)
 		}
 
+		const lootbarRow = () => {
+			return new Discord.ActionRowBuilder().addComponents(
+				new Discord.ButtonBuilder()
+					.setLabel("Valorant Points up to 20% OFF")
+					.setEmoji("💎")
+					.setStyle("Link")
+					.setURL("https://www.lootbar.com/top-up/valorant?utm_source=discord_ValoStatrak")
+			)
+		}
+
 		const row = () => {
 			const disableLeft = page <= 0
 			const disableRight = page >= bundle.items.length - 1
@@ -86,7 +96,7 @@ module.exports.execute = async (client, message, args, send) => {
 			)
 		}
 
-		const messageSent = await send(message, { reply: true, embeds: [bundleEmbed()], components: [storeRow()] })
+		const messageSent = await send(message, { reply: true, embeds: [bundleEmbed()], components: [storeRow(), lootbarRow()] })
 
 		const filter = i => i.user.id === message.author.id
 		const collector = messageSent.createMessageComponentCollector({ filter, time: 50000, idle: 40000 })
@@ -145,7 +155,7 @@ module.exports.execute = async (client, message, args, send) => {
 		})
 
 		collector.on("end", () => {
-			send(messageSent, { edit: true, components: [] })
+			send(messageSent, { edit: true, components: [lootbarRow()] })
 		})
 	})
 }

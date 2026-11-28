@@ -91,7 +91,7 @@ async function findAccount(client, name, tag, message, send) {
 	const statEmbed = new Discord.EmbedBuilder()
 		.setColor(342852)
 		.setTitle(`Account - ${name}#${tag}`)
-		.setDescription(`**Account Level**: ${data.account_level}\n**Region**: ${data.region}`)
+		.setDescription(`**Account Level**: ${data.account_level}\n**Region**: ${data.region}\n\n[💎 LootBar - Up to 20% OFF](https://www.lootbar.com/top-up/valorant?utm_source=discord_ValoStatrak)`)
 		.setFooter({ text: "To view match history, use /matches command" })
 		.setImage(data.card?.large)
 		.setThumbnail(levelborders.find(border => border.startingLevel == (Math.floor(data.account_level / 20) * 20))?.levelNumberAppearance || levelborders.find(border => border.startingLevel == 1)?.levelNumberAppearance)
