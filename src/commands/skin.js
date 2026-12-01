@@ -11,7 +11,9 @@ const Discord = require('discord.js')
 module.exports.execute = async (client, message, args, send) => {
 
 	if (!args[0]) return send(message, "Command usage: `/skin <collectionName> <weaponName>`\nExample: `/skin Reaver Vandal`")
-
+	console.log("RAW ARGS:", args)
+	console.log("SKIN:", JSON.stringify(skinName))
+	console.log("WEAPON:", JSON.stringify(weaponName))
 	const skinName = args.join(' ')
 	const weaponName = args.pop()
 
